@@ -1,23 +1,51 @@
+<div align="center">
+
 # MessageGlobe PHP SDK
 
-A lightweight, framework-agnostic PHP SDK for [MessageGlobe](https://messageglobe.com):
+**A lightweight, framework-agnostic PHP SDK for [MessageGlobe](https://messageglobe.com)** —
+send SMS, manage contacts, lists and sender IDs, and send email over SMTP.
 
-- **Send SMS** through the MessageGlobe REST API (v3), and check delivery status.
-- **Manage contacts** (create / delete) through the REST API (v3).
-- **Manage lists / groups** (create / show / update / delete / list) through the REST API (v3).
-- **Manage sender IDs** (list / show / create / delete) through the REST API (v3).
-- **Send email** over SMTP.
+**English** · [Italiano](README.it.md)
 
-It has no framework or CMS dependencies and drops cleanly into Laravel, Symfony, WordPress, or plain PHP.
+</div>
 
-A single API token (copied from the [developers dashboard](https://dashboard.messageglobe.com/developers))
-authorises all REST features — SMS, Contacts, Lists, and Sender IDs. Email is configured
-separately over SMTP.
+---
+
+The SDK has no framework or CMS dependencies and drops cleanly into Laravel, Symfony, WordPress,
+or plain PHP. A single API token (copied from the
+[developers dashboard](https://dashboard.messageglobe.com/developers)) authorises every REST
+feature — SMS, Contacts, Lists, and Sender IDs. Email is configured separately over SMTP.
+
+## Table of contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [SMS](#sms)
+- [Contacts](#contacts)
+- [Lists (groups)](#lists-groups)
+- [Sender IDs](#sender-ids)
+- [Email](#email)
+- [Error handling](#error-handling)
+- [Custom HTTP client](#custom-http-client)
+- [Testing](#testing)
+- [License](#license)
+
+## Features
+
+| Feature | Transport | Operations |
+|---|---|---|
+| **SMS** | REST API v3 | send, delivery status |
+| **Contacts** | REST API v3 | create, delete |
+| **Lists (groups)** | REST API v3 | create, show, update, delete, list |
+| **Sender IDs** | REST API v3 | list, show, create, delete |
+| **Email** | SMTP | send (HTML + text, attachments) |
 
 ## Requirements
 
 - PHP **7.4+**
-- `ext-curl` and `ext-json` (for SMS)
+- `ext-curl` and `ext-json` (for the REST features)
 - [`phpmailer/phpmailer`](https://github.com/PHPMailer/PHPMailer) (pulled in automatically, for email)
 
 ## Installation
@@ -28,7 +56,7 @@ composer require messageglobe/sdk
 
 ## Quick start
 
-You can use the unified facade, or the SMS / email clients on their own.
+Use the unified facade, or each client on its own.
 
 ```php
 use MessageGlobe\MessageGlobe;
@@ -38,7 +66,7 @@ use MessageGlobe\Email\EmailMessage;
 
 $mg = MessageGlobe::create([
     // Copy your token from https://dashboard.messageglobe.com/developers.
-    // This one token powers both sms() and contacts().
+    // This one token powers all REST features (SMS, Contacts, Lists, Sender IDs).
     'api_token' => 'XX|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
     'smtp' => [
         'host'         => 'smtp.messageglobe.com',
@@ -80,7 +108,7 @@ $mg->email()->send(
 ### Configuration
 
 Get your API token from the [developers dashboard](https://dashboard.messageglobe.com/developers).
-The same `ApiConfig` is used by both the SMS and Contacts clients.
+The same `ApiConfig` is shared by every REST client.
 
 ```php
 use MessageGlobe\ApiConfig;
@@ -94,7 +122,7 @@ $client = new SmsClient(new ApiConfig('XX|your-api-token', ApiConfig::DEFAULT_BA
 
 ### Sending a message
 
-`SmsMessage` is a fluent builder. The two gateways:
+`SmsMessage` is a fluent builder. There are two gateways:
 
 - **HQ** (`->highQuality()`) — custom `sender_id` and delivery reports. `sender_id` is required.
 - **LQ** (`->lowQuality()`) — no custom sender, no delivery report.
@@ -117,7 +145,7 @@ echo $result->status();      // "Sent"
 echo $result->cost();        // 0.06
 ```
 
-Message type (`plain` vs `unicode`) defaults to `plain`. Let the SDK pick it based on the
+The message type (`plain` vs `unicode`) defaults to `plain`. Let the SDK pick it from the
 content — messages with non-GSM characters (emoji, Cyrillic, …) are sent as `unicode`:
 
 ```php
@@ -350,13 +378,13 @@ try {
 }
 ```
 
-| Exception              | Thrown when                                            |
-|------------------------|--------------------------------------------------------|
-| `ConfigurationException` | Invalid or missing configuration                     |
-| `ValidationException`    | A message or contact fails client-side validation    |
-| `ApiException`           | A REST endpoint (SMS, Contacts, Lists, Senders) errors |
-| `TransportException`     | Network failure or an undecodable response           |
-| `EmailException`         | SMTP delivery fails                                  |
+| Exception | Thrown when |
+|---|---|
+| `ConfigurationException` | Invalid or missing configuration |
+| `ValidationException` | A message or contact fails client-side validation |
+| `ApiException` | A REST endpoint (SMS, Contacts, Lists, Senders) errors |
+| `TransportException` | Network failure or an undecodable response |
+| `EmailException` | SMTP delivery fails |
 
 ## Custom HTTP client
 
@@ -379,4 +407,4 @@ composer test
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).
