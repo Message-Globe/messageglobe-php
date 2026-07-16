@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace MessageGlobe\Sms;
+namespace MessageGlobe;
 
 use MessageGlobe\Exception\ConfigurationException;
 
 /**
- * Immutable configuration for the SMS REST client.
+ * Immutable configuration shared by every REST feature (SMS, Contacts, ...).
  *
- * The API token is created and copied from the MessageGlobe dashboard:
- * https://dashboard.messageglobe.com/developers
+ * A single API token, created and copied from the MessageGlobe dashboard,
+ * authorises all REST endpoints: https://dashboard.messageglobe.com/developers
  */
-final class SmsConfig
+final class ApiConfig
 {
     public const DEFAULT_BASE_URL = 'https://dashboard.messageglobe.com/api/v3';
 
@@ -29,7 +29,7 @@ final class SmsConfig
 
     /**
      * @param string      $apiToken       Bearer token from the developers dashboard.
-     * @param string      $baseUrl        API base URL (without a trailing slash is fine).
+     * @param string      $baseUrl        API base URL (a trailing slash is fine).
      * @param string|null $acceptLanguage Response language: "en", "it", or null for the API default.
      *
      * @throws ConfigurationException When any value is invalid.
@@ -72,7 +72,7 @@ final class SmsConfig
     public static function fromArray(array $config): self
     {
         if (!isset($config['api_token'])) {
-            throw new ConfigurationException('Missing required SMS config key "api_token".');
+            throw new ConfigurationException('Missing required config key "api_token".');
         }
 
         return new self(

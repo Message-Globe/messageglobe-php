@@ -1,11 +1,15 @@
 # MessageGlobe PHP SDK
 
-A lightweight, framework-agnostic PHP SDK for [MessageGlobe](https://messageglobe.com). It does two things:
+A lightweight, framework-agnostic PHP SDK for [MessageGlobe](https://messageglobe.com):
 
 - **Send SMS** through the MessageGlobe REST API (v3).
+- **Manage contacts** (create / delete) through the REST API (v3).
 - **Send email** over SMTP.
 
 It has no framework or CMS dependencies and drops cleanly into Laravel, Symfony, WordPress, or plain PHP.
+
+A single API token (copied from the [developers dashboard](https://dashboard.messageglobe.com/developers))
+authorises all REST features — SMS and Contacts. Email is configured separately over SMTP.
 
 ## Requirements
 
@@ -26,13 +30,13 @@ You can use the unified facade, or the SMS / email clients on their own.
 ```php
 use MessageGlobe\MessageGlobe;
 use MessageGlobe\Sms\SmsMessage;
+use MessageGlobe\Contacts\ContactRequest;
 use MessageGlobe\Email\EmailMessage;
 
 $mg = MessageGlobe::create([
-    'sms' => [
-        // Copy your token from https://dashboard.messageglobe.com/developers
-        'api_token' => 'XX|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-    ],
+    // Copy your token from https://dashboard.messageglobe.com/developers.
+    // This one token powers both sms() and contacts().
+    'api_token' => 'XX|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
     'smtp' => [
         'host'         => 'smtp.messageglobe.com',
         'port'         => 587,
@@ -54,6 +58,10 @@ $response = $mg->sms()->send(
 );
 echo $response->messageId();
 
+// Create a contact
+$contact = $mg->contacts()->create('6065ecdc9184a', (new ContactRequest())->phone('393310000000'));
+echo $contact->uid();
+
 // Send an email
 $mg->email()->send(
     (new EmailMessage())
@@ -69,15 +77,16 @@ $mg->email()->send(
 ### Configuration
 
 Get your API token from the [developers dashboard](https://dashboard.messageglobe.com/developers).
+The same `ApiConfig` is used by both the SMS and Contacts clients.
 
 ```php
+use MessageGlobe\ApiConfig;
 use MessageGlobe\Sms\SmsClient;
-use MessageGlobe\Sms\SmsConfig;
 
-$client = new SmsClient(new SmsConfig('XX|your-api-token'));
+$client = new SmsClient(new ApiConfig('XX|your-api-token'));
 
 // Optionally set the response language ("en" or "it"):
-$client = new SmsClient(new SmsConfig('XX|your-api-token', SmsConfig::DEFAULT_BASE_URL, SmsConfig::LANGUAGE_IT));
+$client = new SmsClient(new ApiConfig('XX|your-api-token', ApiConfig::DEFAULT_BASE_URL, ApiConfig::LANGUAGE_IT));
 ```
 
 ### Sending a message
@@ -157,6 +166,45 @@ URL for each delivery update:
 
 `status_code` values: `1` Delivered, `2` Failed, `8` Sent.
 
+## Contacts
+
+Contacts live inside a list identified by its **group id** (the list uid). Use the same
+`ApiConfig` / API token as SMS.
+
+```php
+use MessageGlobe\ApiConfig;
+use MessageGlobe\Contacts\ContactsClient;
+use MessageGlobe\Contacts\ContactRequest;
+
+$client = new ContactsClient(new ApiConfig('XX|your-api-token'));
+```
+
+### Creating a contact
+
+At least one of `phone` or `email` is required; `firstName` and `lastName` are optional.
+
+```php
+$contact = $client->create('6065ecdc9184a', (new ContactRequest())
+    ->phone('393310000000')
+    ->firstName('Jane')
+    ->lastName('Doe'));
+
+echo $contact->uid();       // "67fcf95f3170c"
+echo $contact->status();    // "subscribe"
+echo $contact->createdAt();
+```
+
+### Deleting a contact
+
+Provide the list group id and the contact uid returned at creation.
+
+```php
+$client->delete('6065ecdc9184a', '606732aec8705');
+```
+
+A failed delete (e.g. the contact does not exist) throws an `ApiException` with
+`apiErrorCode()` `1002` ("Risorsa non trovata").
+
 ## Email
 
 ```php
@@ -219,19 +267,20 @@ try {
 | Exception              | Thrown when                                            |
 |------------------------|--------------------------------------------------------|
 | `ConfigurationException` | Invalid or missing configuration                     |
-| `ValidationException`    | A message fails client-side validation               |
-| `ApiException`           | The SMS API returns an error response                |
+| `ValidationException`    | A message or contact fails client-side validation    |
+| `ApiException`           | A REST endpoint (SMS or Contacts) returns an error   |
 | `TransportException`     | Network failure or an undecodable response           |
 | `EmailException`         | SMTP delivery fails                                  |
 
 ## Custom HTTP client
 
-The SMS client uses a zero-dependency cURL client by default. You can supply your own by
-implementing `MessageGlobe\Http\HttpClientInterface` — handy for testing or for reusing your
-application's HTTP stack.
+The REST clients (`SmsClient`, `ContactsClient`) use a zero-dependency cURL client by default.
+You can supply your own by implementing `MessageGlobe\Http\HttpClientInterface` — handy for
+testing or for reusing your application's HTTP stack.
 
 ```php
 $client = new SmsClient($config, new MyHttpClient());
+$contacts = new ContactsClient($config, new MyHttpClient());
 ```
 
 ## Testing

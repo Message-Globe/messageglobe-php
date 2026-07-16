@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace MessageGlobe\Tests\Sms;
 
+use MessageGlobe\ApiConfig;
 use MessageGlobe\Exception\ApiException;
 use MessageGlobe\Http\HttpResponse;
 use MessageGlobe\Sms\SmsClient;
-use MessageGlobe\Sms\SmsConfig;
 use MessageGlobe\Sms\SmsMessage;
 use MessageGlobe\Tests\Support\FakeHttpClient;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +50,7 @@ JSON;
     public function testSendBuildsCorrectRequestAndParsesResponse(): void
     {
         $http = new FakeHttpClient(new HttpResponse(200, self::SUCCESS_BODY));
-        $client = new SmsClient(new SmsConfig('XX|token', SmsConfig::DEFAULT_BASE_URL, SmsConfig::LANGUAGE_EN), $http);
+        $client = new SmsClient(new ApiConfig('XX|token', ApiConfig::DEFAULT_BASE_URL, ApiConfig::LANGUAGE_EN), $http);
 
         $response = $client->send(
             (new SmsMessage())
@@ -84,7 +84,7 @@ JSON;
     public function testErrorResponseThrowsApiException(): void
     {
         $http = new FakeHttpClient(new HttpResponse(422, self::ERROR_BODY));
-        $client = new SmsClient(new SmsConfig('XX|token'), $http);
+        $client = new SmsClient(new ApiConfig('XX|token'), $http);
 
         try {
             $client->send(
@@ -102,7 +102,7 @@ JSON;
     public function testErrorStatusWithHttp200StillThrows(): void
     {
         $http = new FakeHttpClient(new HttpResponse(200, self::ERROR_BODY));
-        $client = new SmsClient(new SmsConfig('XX|token'), $http);
+        $client = new SmsClient(new ApiConfig('XX|token'), $http);
 
         $this->expectException(ApiException::class);
 
@@ -112,7 +112,7 @@ JSON;
     public function testStatusBuildsGetRequest(): void
     {
         $http = new FakeHttpClient(new HttpResponse(200, self::SUCCESS_BODY));
-        $client = new SmsClient(new SmsConfig('XX|token'), $http);
+        $client = new SmsClient(new ApiConfig('XX|token'), $http);
 
         $result = $client->status('11111111-2222-3333-4444-555555555555');
 

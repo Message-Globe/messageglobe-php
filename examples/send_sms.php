@@ -11,15 +11,15 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use MessageGlobe\ApiConfig;
 use MessageGlobe\Exception\ApiException;
 use MessageGlobe\Exception\MessageGlobeExceptionInterface;
 use MessageGlobe\Sms\SmsClient;
-use MessageGlobe\Sms\SmsConfig;
 use MessageGlobe\Sms\SmsMessage;
 
-$token = getenv('MG_SMS_TOKEN') ?: 'XX|your-api-token';
+$token = getenv('MG_API_TOKEN') ?: 'XX|your-api-token';
 
-$client = new SmsClient(new SmsConfig($token));
+$client = new SmsClient(new ApiConfig($token));
 
 $message = (new SmsMessage())
     ->to('393612345678')

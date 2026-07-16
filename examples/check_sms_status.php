@@ -10,9 +10,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use MessageGlobe\ApiConfig;
 use MessageGlobe\Exception\MessageGlobeExceptionInterface;
 use MessageGlobe\Sms\SmsClient;
-use MessageGlobe\Sms\SmsConfig;
 
 $messageId = $argv[1] ?? '';
 if ($messageId === '') {
@@ -20,9 +20,9 @@ if ($messageId === '') {
     exit(1);
 }
 
-$token = getenv('MG_SMS_TOKEN') ?: 'XX|your-api-token';
+$token = getenv('MG_API_TOKEN') ?: 'XX|your-api-token';
 
-$client = new SmsClient(new SmsConfig($token));
+$client = new SmsClient(new ApiConfig($token));
 
 try {
     $result = $client->status($messageId);
