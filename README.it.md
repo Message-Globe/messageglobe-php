@@ -7,6 +7,8 @@ invia SMS, gestisci contatti, liste e sender ID, e invia email tramite SMTP.
 
 [English](README.md) · **Italiano**
 
+[![CI](https://github.com/Message-Globe/messageglobe-php/actions/workflows/ci.yml/badge.svg)](https://github.com/Message-Globe/messageglobe-php/actions/workflows/ci.yml)
+
 </div>
 
 ---
@@ -53,6 +55,21 @@ funzionalità REST — SMS, Contatti, Liste e Sender ID. L'email si configura se
 ```bash
 composer require messageglobe/sdk
 ```
+
+> **Non ancora pubblicato su Packagist?** Nel frattempo, installa direttamente da GitHub
+> aggiungendo il repository al tuo `composer.json`, poi richiedendo una release taggata (o `dev-main`):
+>
+> ```json
+> {
+>   "repositories": [
+>     { "type": "vcs", "url": "https://github.com/Message-Globe/messageglobe-php" }
+>   ]
+> }
+> ```
+>
+> ```bash
+> composer require messageglobe/sdk:^1.0
+> ```
 
 ## Guida rapida
 
