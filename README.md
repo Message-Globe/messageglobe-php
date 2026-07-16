@@ -2,14 +2,17 @@
 
 A lightweight, framework-agnostic PHP SDK for [MessageGlobe](https://messageglobe.com):
 
-- **Send SMS** through the MessageGlobe REST API (v3).
+- **Send SMS** through the MessageGlobe REST API (v3), and check delivery status.
 - **Manage contacts** (create / delete) through the REST API (v3).
+- **Manage lists / groups** (create / show / update / delete / list) through the REST API (v3).
+- **Manage sender IDs** (list / show / create / delete) through the REST API (v3).
 - **Send email** over SMTP.
 
 It has no framework or CMS dependencies and drops cleanly into Laravel, Symfony, WordPress, or plain PHP.
 
 A single API token (copied from the [developers dashboard](https://dashboard.messageglobe.com/developers))
-authorises all REST features — SMS and Contacts. Email is configured separately over SMTP.
+authorises all REST features — SMS, Contacts, Lists, and Sender IDs. Email is configured
+separately over SMTP.
 
 ## Requirements
 
@@ -205,6 +208,73 @@ $client->delete('6065ecdc9184a', '606732aec8705');
 A failed delete (e.g. the contact does not exist) throws an `ApiException` with
 `apiErrorCode()` `1002` ("Risorsa non trovata").
 
+## Lists (groups)
+
+A list — or *group* — is the container that contacts belong to. Its uid is the `group_id`
+used by the Contacts client.
+
+```php
+use MessageGlobe\ApiConfig;
+use MessageGlobe\Contacts\GroupsClient;
+
+$client = new GroupsClient(new ApiConfig('XX|your-api-token'));
+
+$group = $client->create('Newsletter subscribers');
+$uid   = $group->uid();
+
+$group = $client->show($uid);
+$group = $client->update($uid, 'VIP subscribers');
+
+$client->delete($uid);
+
+// List all groups (raw, paginated API data)
+$page = $client->all();
+```
+
+`Group` exposes `uid()`, `name()`, `createdAt()`, `updatedAt()`, and `raw()` for the full
+payload. `all()` returns the raw decoded `data` (including pagination metadata) because the
+API does not document a fixed shape.
+
+## Sender IDs
+
+Manage the sender IDs (custom senders used with the HQ gateway) on your account.
+
+```php
+use MessageGlobe\ApiConfig;
+use MessageGlobe\Senders\SendersClient;
+use MessageGlobe\Senders\SenderIdRequest;
+
+$client = new SendersClient(new ApiConfig('XX|your-api-token'));
+
+// List all sender IDs
+foreach ($client->all() as $sender) {
+    echo $sender->senderId(), ' => ', $sender->status(), PHP_EOL; // "active" / "pending"
+}
+
+// Look one up by name
+$sender = $client->show('YourName');
+
+// Create a new one (submitted for approval — all fields are required, 3-11 chars)
+$sender = $client->create((new SenderIdRequest())
+    ->senderId('YourName')
+    ->company('Your Company')
+    ->taxCode('ABCDEF12G34H567I')
+    ->vatCode('01234567890')
+    ->address('Via Roma 1')
+    ->city('Rome')
+    ->province('RM')
+    ->country('IT')
+    ->emailAddress('you@example.com')
+    ->phone('391234567890')
+    ->pecAddress('you@pec.example.com'));
+
+// Delete by name
+$client->delete('YourName');
+```
+
+A lookup or delete of an unknown sender ID throws an `ApiException` (HTTP 404,
+message `locale.exceptions.not_found`).
+
 ## Email
 
 ```php
@@ -239,6 +309,22 @@ $client->send(
 Encryption options: `SmtpConfig::ENCRYPTION_TLS` (STARTTLS), `ENCRYPTION_SSL` (SMTPS), or
 `ENCRYPTION_NONE`. Omit `username`/`password` for an unauthenticated relay.
 
+### Using MessageGlobe's SMTP server
+
+MessageGlobe provides SMTP on `dashboard.messageglobe.com:465` (SSL). Your **username** is your
+MessageGlobe login and your **password** is your API token. There's a preset for this:
+
+```php
+$config = SmtpConfig::forMessageGlobe(
+    'you@yourlogin.com',   // MessageGlobe login username
+    'XX|your-api-token',   // API token, used as the SMTP password
+    'no-reply@yourapp.com',
+    'YourApp'
+);
+
+$client = new EmailClient($config);
+```
+
 ## Error handling
 
 Every exception thrown by the SDK implements `MessageGlobe\Exception\MessageGlobeExceptionInterface`,
@@ -268,19 +354,20 @@ try {
 |------------------------|--------------------------------------------------------|
 | `ConfigurationException` | Invalid or missing configuration                     |
 | `ValidationException`    | A message or contact fails client-side validation    |
-| `ApiException`           | A REST endpoint (SMS or Contacts) returns an error   |
+| `ApiException`           | A REST endpoint (SMS, Contacts, Lists, Senders) errors |
 | `TransportException`     | Network failure or an undecodable response           |
 | `EmailException`         | SMTP delivery fails                                  |
 
 ## Custom HTTP client
 
-The REST clients (`SmsClient`, `ContactsClient`) use a zero-dependency cURL client by default.
-You can supply your own by implementing `MessageGlobe\Http\HttpClientInterface` — handy for
-testing or for reusing your application's HTTP stack.
+Every REST client (`SmsClient`, `ContactsClient`, `GroupsClient`, `SendersClient`) uses a
+zero-dependency cURL client by default. You can supply your own by implementing
+`MessageGlobe\Http\HttpClientInterface` — handy for testing or for reusing your application's
+HTTP stack.
 
 ```php
 $client = new SmsClient($config, new MyHttpClient());
-$contacts = new ContactsClient($config, new MyHttpClient());
+$groups = new GroupsClient($config, new MyHttpClient());
 ```
 
 ## Testing

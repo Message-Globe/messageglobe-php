@@ -94,6 +94,34 @@ final class SmtpConfig
     }
 
     /**
+     * Build a config using MessageGlobe's documented SMTP settings
+     * (host dashboard.messageglobe.com, port 465, SSL).
+     *
+     * @param string      $username    Your MessageGlobe login username.
+     * @param string      $apiToken    Your API token (used as the SMTP password).
+     * @param string      $fromAddress Default from address for outgoing mail.
+     * @param string|null $fromName    Default from display name.
+     *
+     * @throws ConfigurationException
+     */
+    public static function forMessageGlobe(
+        string $username,
+        string $apiToken,
+        string $fromAddress,
+        ?string $fromName = null
+    ): self {
+        return new self(
+            'dashboard.messageglobe.com',
+            465,
+            $fromAddress,
+            $fromName,
+            $username,
+            $apiToken,
+            self::ENCRYPTION_SSL
+        );
+    }
+
+    /**
      * Build a config from an associative array.
      *
      * Recognised keys: host, port, from_address, from_name, username,

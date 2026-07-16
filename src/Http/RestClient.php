@@ -35,10 +35,30 @@ final class RestClient
      * @throws ApiException
      * @throws TransportException
      */
-    public function post(string $path, array $payload): array
+    public function post(string $path, array $payload = []): array
     {
         $response = $this->httpClient->request(
             'POST',
+            $this->config->endpoint($path),
+            $this->headers(true),
+            $this->encodeBody($payload)
+        );
+
+        return $this->guard($response);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     *
+     * @return array<mixed>
+     *
+     * @throws ApiException
+     * @throws TransportException
+     */
+    public function patch(string $path, array $payload = []): array
+    {
+        $response = $this->httpClient->request(
+            'PATCH',
             $this->config->endpoint($path),
             $this->headers(true),
             $this->encodeBody($payload)
@@ -80,6 +100,12 @@ final class RestClient
      */
     private function encodeBody(array $payload): string
     {
+        // Encode an empty payload as a JSON object ("{}") rather than "[]",
+        // so no-parameter POST/PATCH requests send a valid empty body.
+        if ($payload === []) {
+            return '{}';
+        }
+
         try {
             return json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         } catch (\JsonException $e) {

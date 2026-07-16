@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace MessageGlobe;
 
 use MessageGlobe\Contacts\ContactsClient;
+use MessageGlobe\Contacts\GroupsClient;
 use MessageGlobe\Email\EmailClient;
 use MessageGlobe\Email\SmtpConfig;
 use MessageGlobe\Exception\ConfigurationException;
+use MessageGlobe\Senders\SendersClient;
 use MessageGlobe\Sms\SmsClient;
 
 /**
@@ -31,6 +33,8 @@ use MessageGlobe\Sms\SmsClient;
  *
  * $mg->sms()->send($sms);
  * $mg->contacts()->create($groupId, $contact);
+ * $mg->groups()->create('My list');
+ * $mg->senders()->all();
  * $mg->email()->send($email);
  * </code>
  */
@@ -40,15 +44,23 @@ final class MessageGlobe
 
     private ?ContactsClient $contacts;
 
+    private ?GroupsClient $groups;
+
+    private ?SendersClient $senders;
+
     private ?EmailClient $email;
 
     public function __construct(
         ?SmsClient $sms = null,
         ?ContactsClient $contacts = null,
+        ?GroupsClient $groups = null,
+        ?SendersClient $senders = null,
         ?EmailClient $email = null
     ) {
         $this->sms = $sms;
         $this->contacts = $contacts;
+        $this->groups = $groups;
+        $this->senders = $senders;
         $this->email = $email;
     }
 
@@ -64,12 +76,16 @@ final class MessageGlobe
     {
         $sms = null;
         $contacts = null;
+        $groups = null;
+        $senders = null;
         $email = null;
 
         if (isset($config['api_token'])) {
             $apiConfig = ApiConfig::fromArray($config);
             $sms = new SmsClient($apiConfig);
             $contacts = new ContactsClient($apiConfig);
+            $groups = new GroupsClient($apiConfig);
+            $senders = new SendersClient($apiConfig);
         }
 
         if (isset($config['smtp'])) {
@@ -83,7 +99,7 @@ final class MessageGlobe
             throw new ConfigurationException('Provide an "api_token", an "smtp" configuration, or both.');
         }
 
-        return new self($sms, $contacts, $email);
+        return new self($sms, $contacts, $groups, $senders, $email);
     }
 
     /**
@@ -111,6 +127,30 @@ final class MessageGlobe
     }
 
     /**
+     * @throws ConfigurationException When no API token was configured.
+     */
+    public function groups(): GroupsClient
+    {
+        if ($this->groups === null) {
+            throw new ConfigurationException('Groups support is not configured (missing api_token).');
+        }
+
+        return $this->groups;
+    }
+
+    /**
+     * @throws ConfigurationException When no API token was configured.
+     */
+    public function senders(): SendersClient
+    {
+        if ($this->senders === null) {
+            throw new ConfigurationException('Sender ID support is not configured (missing api_token).');
+        }
+
+        return $this->senders;
+    }
+
+    /**
      * @throws ConfigurationException When email support was not configured.
      */
     public function email(): EmailClient
@@ -130,6 +170,16 @@ final class MessageGlobe
     public function hasContacts(): bool
     {
         return $this->contacts !== null;
+    }
+
+    public function hasGroups(): bool
+    {
+        return $this->groups !== null;
+    }
+
+    public function hasSenders(): bool
+    {
+        return $this->senders !== null;
     }
 
     public function hasEmail(): bool

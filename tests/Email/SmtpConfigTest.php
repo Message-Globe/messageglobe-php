@@ -34,6 +34,18 @@ final class SmtpConfigTest extends TestCase
         self::assertSame(SmtpConfig::ENCRYPTION_SSL, $config->encryption());
     }
 
+    public function testForMessageGlobePreset(): void
+    {
+        $config = SmtpConfig::forMessageGlobe('me@example.com', 'XX|token', 'no-reply@example.com', 'App');
+
+        self::assertSame('dashboard.messageglobe.com', $config->host());
+        self::assertSame(465, $config->port());
+        self::assertSame(SmtpConfig::ENCRYPTION_SSL, $config->encryption());
+        self::assertSame('me@example.com', $config->username());
+        self::assertSame('XX|token', $config->password());
+        self::assertSame('no-reply@example.com', $config->fromAddress());
+    }
+
     public function testEmptyHostThrows(): void
     {
         $this->expectException(ConfigurationException::class);
