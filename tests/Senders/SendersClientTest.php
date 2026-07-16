@@ -20,8 +20,8 @@ final class SendersClientTest extends TestCase
     "status": "success",
     "message": null,
     "data": [
-        {"id": 1, "uid": "667bc8f24460b", "sender_id": "TuoSenderID", "status": "active"},
-        {"id": 2, "uid": "6862646f4823b", "sender_id": "AltroSender", "status": "pending"}
+        {"id": 1, "uid": "sender_uid_example_1", "sender_id": "TuoSenderID", "status": "active"},
+        {"id": 2, "uid": "sender_uid_example_2", "sender_id": "AltroSender", "status": "pending"}
     ]
 }
 JSON;
@@ -30,7 +30,7 @@ JSON;
 {
     "status": "success",
     "message": null,
-    "data": {"id": 1, "uid": "6862646f4823b", "sender_id": "TuoSenderID", "status": "active", "price": "0"}
+    "data": {"id": 1, "uid": "sender_uid_example_2", "sender_id": "TuoSenderID", "status": "active", "price": "0"}
 }
 JSON;
 
@@ -42,7 +42,7 @@ JSON;
 {
     "status": "success",
     "message": "Sender ID creato con successo. In attesa di approvazione",
-    "data": {"sender_id": "TuoSenderID", "uid": "6890a1df6db2e", "status": "pending", "id": 3}
+    "data": {"sender_id": "TuoSenderID", "uid": "sender_uid_example_3", "status": "pending", "id": 3}
 }
 JSON;
 
@@ -116,7 +116,7 @@ JSON;
         self::assertSame('TuoSender', $body['sender_id']);
         self::assertSame('01234567890', $body['vat_code']);
         self::assertSame('you@pec.example.com', $body['pec_address']);
-        self::assertSame('6890a1df6db2e', $sender->uid());
+        self::assertSame('sender_uid_example_3', $sender->uid());
         self::assertSame('pending', $sender->status());
     }
 

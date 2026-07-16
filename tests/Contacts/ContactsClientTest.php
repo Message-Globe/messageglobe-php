@@ -20,7 +20,7 @@ final class ContactsClientTest extends TestCase
     "status": "success",
     "message": "Contatto aggiunto con successo",
     "data": {
-        "uid": "67fcf95f3170c",
+        "uid": "contact_uid_example",
         "phone": 393310000000,
         "created_at": "2025-01-01T12:02:39.000000Z",
         "status": "subscribe"
@@ -63,14 +63,14 @@ JSON;
         $http = new FakeHttpClient(new HttpResponse(200, self::CREATE_SUCCESS));
         $client = new ContactsClient(new ApiConfig('26|token'), $http);
 
-        $contact = $client->create('6065ecdc9184a', (new ContactRequest())->phone('393310000000'));
+        $contact = $client->create('list_uid_example', (new ContactRequest())->phone('393310000000'));
 
         self::assertSame('POST', $http->method);
-        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/6065ecdc9184a/store', $http->url);
+        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/list_uid_example/store', $http->url);
         self::assertSame('Bearer 26|token', $http->requestHeaders['Authorization']);
         self::assertSame(['phone' => '393310000000'], json_decode((string) $http->requestBody, true));
 
-        self::assertSame('67fcf95f3170c', $contact->uid());
+        self::assertSame('contact_uid_example', $contact->uid());
         self::assertSame('393310000000', $contact->phone());
         self::assertSame('subscribe', $contact->status());
     }
@@ -121,11 +121,11 @@ JSON;
         $http = new FakeHttpClient(new HttpResponse(200, self::DELETE_SUCCESS));
         $client = new ContactsClient(new ApiConfig('26|token'), $http);
 
-        $client->delete('6065ecdc9184a', '606732aec8705');
+        $client->delete('list_uid_example', 'contact_uid_example');
 
         self::assertSame('DELETE', $http->method);
         self::assertSame(
-            'https://dashboard.messageglobe.com/api/v3/contacts/6065ecdc9184a/delete/606732aec8705',
+            'https://dashboard.messageglobe.com/api/v3/contacts/list_uid_example/delete/contact_uid_example',
             $http->url
         );
     }

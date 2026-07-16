@@ -17,7 +17,7 @@ final class GroupsClientTest extends TestCase
     private const GROUP_SUCCESS = <<<'JSON'
 {
     "status": "success",
-    "data": {"uid": "6065ecdc9184a", "name": "Codeglen", "created_at": "2025-01-01T12:02:39.000000Z"}
+    "data": {"uid": "list_uid_example", "name": "Codeglen", "created_at": "2025-01-01T12:02:39.000000Z"}
 }
 JSON;
 
@@ -35,7 +35,7 @@ JSON;
         self::assertSame('POST', $http->method);
         self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts', $http->url);
         self::assertSame(['name' => 'Codeglen'], json_decode((string) $http->requestBody, true));
-        self::assertSame('6065ecdc9184a', $group->uid());
+        self::assertSame('list_uid_example', $group->uid());
         self::assertSame('Codeglen', $group->name());
     }
 
@@ -54,10 +54,10 @@ JSON;
         $http = new FakeHttpClient(new HttpResponse(200, self::GROUP_SUCCESS));
         $client = new GroupsClient(new ApiConfig('26|token'), $http);
 
-        $client->show('6065ecdc9184a');
+        $client->show('list_uid_example');
 
         self::assertSame('POST', $http->method);
-        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/6065ecdc9184a/show', $http->url);
+        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/list_uid_example/show', $http->url);
         self::assertSame('{}', $http->requestBody);
     }
 
@@ -66,10 +66,10 @@ JSON;
         $http = new FakeHttpClient(new HttpResponse(200, self::GROUP_SUCCESS));
         $client = new GroupsClient(new ApiConfig('26|token'), $http);
 
-        $client->update('6065ecdc9184a', 'Codeglen Update');
+        $client->update('list_uid_example', 'Codeglen Update');
 
         self::assertSame('PATCH', $http->method);
-        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/6065ecdc9184a', $http->url);
+        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/list_uid_example', $http->url);
         self::assertSame(['name' => 'Codeglen Update'], json_decode((string) $http->requestBody, true));
     }
 
@@ -78,10 +78,10 @@ JSON;
         $http = new FakeHttpClient(new HttpResponse(200, '{"status":"success","data":null}'));
         $client = new GroupsClient(new ApiConfig('26|token'), $http);
 
-        $client->delete('6065ecdc9184a');
+        $client->delete('list_uid_example');
 
         self::assertSame('DELETE', $http->method);
-        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/6065ecdc9184a', $http->url);
+        self::assertSame('https://dashboard.messageglobe.com/api/v3/contacts/list_uid_example', $http->url);
     }
 
     public function testAllReturnsRawData(): void

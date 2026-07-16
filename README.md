@@ -62,7 +62,7 @@ $response = $mg->sms()->send(
 echo $response->messageId();
 
 // Create a contact
-$contact = $mg->contacts()->create('6065ecdc9184a', (new ContactRequest())->phone('393310000000'));
+$contact = $mg->contacts()->create('list_uid_example', (new ContactRequest())->phone('393310000000'));
 echo $contact->uid();
 
 // Send an email
@@ -187,12 +187,12 @@ $client = new ContactsClient(new ApiConfig('XX|your-api-token'));
 At least one of `phone` or `email` is required; `firstName` and `lastName` are optional.
 
 ```php
-$contact = $client->create('6065ecdc9184a', (new ContactRequest())
+$contact = $client->create('list_uid_example', (new ContactRequest())
     ->phone('393310000000')
     ->firstName('Jane')
     ->lastName('Doe'));
 
-echo $contact->uid();       // "67fcf95f3170c"
+echo $contact->uid();       // "contact_uid_example"
 echo $contact->status();    // "subscribe"
 echo $contact->createdAt();
 ```
@@ -202,7 +202,7 @@ echo $contact->createdAt();
 Provide the list group id and the contact uid returned at creation.
 
 ```php
-$client->delete('6065ecdc9184a', '606732aec8705');
+$client->delete('list_uid_example', 'contact_uid_example');
 ```
 
 A failed delete (e.g. the contact does not exist) throws an `ApiException` with

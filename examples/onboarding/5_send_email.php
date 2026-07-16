@@ -15,7 +15,7 @@ declare(strict_types=1);
  *   MG_EMAIL_TO    (optional)  recipient, if not passed as the first argument
  *
  * Usage:
- *   MG_API_TOKEN='XX|...' MG_SMTP_USER='you@login.com' php 5_send_email.php <to>
+ *   MG_API_TOKEN='XX|...' MG_SMTP_USER='you@yourlogin.com' php 5_send_email.php <to>
  */
 
 require __DIR__ . '/../../vendor/autoload.php';
